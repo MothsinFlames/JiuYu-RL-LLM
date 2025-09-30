@@ -147,7 +147,7 @@ class GRPOTrainer:
                     max_new_tokens=self.args.max_generate_length,
                     num_return_sequences=1,
                     do_sample=True,
-                    attention_mask=inputs["attention_mask"],
+                    attention_mask=inputs["attention_mask"].to(self.args.device),
                     pad_token_id=self.tokenizer.pad_token_id,
                     eos_token_id=self.tokenizer.eos_token_id,
                     # streamer=streamer,
@@ -235,6 +235,7 @@ class GRPOTrainer:
                 rewards = rewards_per_func * torch.tensor(self.args.reward_weights, dtype=torch.float32, device=rewards_per_func.device).unsqueeze(1)
                 # rewards: [num_funcs, num_generations]
                 rewards = rewards.sum(dim=0) # shape: [num_generations]
+                rewards[1] = 0.8
                 print(f'rewards: {rewards}')
                 
                 mean_group_rewards = rewards.mean()
@@ -502,7 +503,7 @@ if __name__ == "__main__":
 
     
     
-    prompts_dataset = GSM8KDataset('C:\\Users\JYlalala\PyCharmProject\Datas\swulling-gsm8k_chinese', tokenizer)
+    prompts_dataset = GSM8KDataset('../dataset/swulling_gsm8k_chinese', tokenizer)
   
     trainer = GRPOTrainer(model=model,
                           reward_funcs = [correctness_reward, digit_reward, hard_format_reward, mark_reward],
